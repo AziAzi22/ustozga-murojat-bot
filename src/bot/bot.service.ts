@@ -3,7 +3,6 @@ import { InjectModel } from "@nestjs/mongoose";
 import { Bot, BotDocument } from "src/schema/bot.schema";
 import { Model } from "mongoose";
 import TelegramBot from "node-telegram-bot-api";
-import { text } from "stream/consumers";
 
 @Injectable()
 export class BotService {
@@ -57,6 +56,10 @@ export class BotService {
 
       return this.bot.sendMessage(chatId, "you are already registered");
     });
+
+    ///
+
+    // message
 
     this.bot.on("message", async (msg) => {
       const chatId: number = Number(msg.from?.id as number);
@@ -113,12 +116,74 @@ export class BotService {
                   request_location: true,
                 },
               ],
+              [
+                {
+                  text: "payment",
+                },
+              ],
             ],
             resize_keyboard: true,
             one_time_keyboard: true,
           },
         });
       }
+
+      // payment
+
+      if (msg.text === "payment") {
+        this.bot.sendInvoice(
+          chatId,
+          "donat",
+          "donat for teacher",
+          "payload_2244",
+          process.env.PAYMENT_TOKEN as string,
+          "UZS",
+          [
+            {
+              label: "holis kibrsiz donat holol",
+              amount: 1000000,
+            },
+
+            {
+              label: "holis 2",
+              amount: 2000000,
+            },
+
+            {
+              label: "choychaqa",
+              amount: 90000000,
+            },
+          ],
+          {
+            need_name: true,
+            need_email: true,
+            // need_phone_number: true,
+            // need_shipping_address: true,
+            // is_flexible: true,
+          },
+        );
+      }
+
+      this.bot.on("pre_checkout_query", (query) => {
+        const queryId = query.id;
+
+        this.bot
+          .answerPreCheckoutQuery(queryId, true)
+          .then(() => console.log("Successfully"))
+          .catch((err) => {
+            console.log(err.message);
+          });
+      });
+
+      this.bot.on("successful_payment", (msg) => {
+        const chatId = Number(msg.from?.id as number);
+        const paymentDetails = msg.successful_payment;
+
+        this.bot.sendMessage(
+          chatId,
+          "Payment completed! Thank you for your support!",
+        );
+      });
 
       // contact
 
@@ -147,6 +212,152 @@ export class BotService {
           msg.location?.longitude,
         );
       }
+
+      // send photo
+
+      if (msg.photo && chatId === this.teacherId) {
+        this.bot.sendPhoto(
+          this.teacherId,
+          `stdent:${msg.from?.first_name || msg.from?.last_name}${msg.photo[0].file_id}`,
+        );
+      } else {
+        if (chatId === this.teacherId && msg.reply_to_message && msg.photo) {
+          const studentId: number = parseInt(
+            msg.reply_to_message.text?.split("-")[0] as string,
+          );
+
+          this.bot.sendPhoto(studentId, msg.photo[0].file_id as string);
+        }
+      }
+
+      //  send video
+
+      if (msg.video && chatId === this.teacherId) {
+        this.bot.sendVideo(
+          this.teacherId,
+          `stdent:${msg.from?.first_name || msg.from?.last_name}${msg.video.file_id}`,
+        );
+      } else {
+        if (chatId === this.teacherId && msg.reply_to_message && msg.video) {
+          const studentId: number = parseInt(
+            msg.reply_to_message.text?.split("-")[0] as string,
+          );
+
+          this.bot.sendVideo(studentId, msg.video.file_id as string);
+        }
+      }
+
+      // send video note
+
+      if (msg.video_note && chatId === this.teacherId) {
+        this.bot.sendVideoNote(
+          this.teacherId,
+          `stdent:${msg.from?.first_name || msg.from?.last_name}${msg.video_note.file_id}`,
+        );
+      } else {
+        if (
+          chatId === this.teacherId &&
+          msg.reply_to_message &&
+          msg.video_note
+        ) {
+          const studentId: number = parseInt(
+            msg.reply_to_message.text?.split("-")[0] as string,
+          );
+
+          this.bot.sendVideoNote(studentId, msg.video_note.file_id as string);
+        }
+      }
+
+      // send document
+
+      if (msg.document && chatId === this.teacherId) {
+        this.bot.sendDocument(
+          this.teacherId,
+          `stdent:${msg.from?.first_name || msg.from?.last_name}${msg.document.file_id}`,
+        );
+      } else {
+        if (chatId === this.teacherId && msg.reply_to_message && msg.document) {
+          const studentId: number = parseInt(
+            msg.reply_to_message.text?.split("-")[0] as string,
+          );
+
+          this.bot.sendDocument(studentId, msg.document.file_id as string);
+        }
+      }
+
+      // send audio
+
+      if (msg.audio && chatId === this.teacherId) {
+        this.bot.sendAudio(
+          this.teacherId,
+          `stdent:${msg.from?.first_name || msg.from?.last_name}${msg.audio.file_id}`,
+        );
+      } else {
+        if (chatId === this.teacherId && msg.reply_to_message && msg.audio) {
+          const studentId: number = parseInt(
+            msg.reply_to_message.text?.split("-")[0] as string,
+          );
+
+          this.bot.sendAudio(studentId, msg.audio.file_id as string);
+        }
+      }
+
+      // send voice
+
+      if (msg.voice && chatId === this.teacherId) {
+        this.bot.sendVoice(
+          this.teacherId,
+          `stdent:${msg.from?.first_name || msg.from?.last_name}${msg.voice.file_id}`,
+        );
+      } else {
+        if (chatId === this.teacherId && msg.reply_to_message && msg.voice) {
+          const studentId: number = parseInt(
+            msg.reply_to_message.text?.split("-")[0] as string,
+          );
+
+          this.bot.sendVoice(studentId, msg.voice.file_id as string);
+        }
+      }
+
+      // send animation
+
+      if (msg.animation && chatId === this.teacherId) {
+        this.bot.sendAnimation(
+          this.teacherId,
+          `stdent:${msg.from?.first_name || msg.from?.last_name}${msg.animation.file_id}`,
+        );
+      } else {
+        if (
+          chatId === this.teacherId &&
+          msg.reply_to_message &&
+          msg.animation
+        ) {
+          const studentId: number = parseInt(
+            msg.reply_to_message.text?.split("-")[0] as string,
+          );
+
+          this.bot.sendAnimation(studentId, msg.animation.file_id as string);
+        }
+      }
+
+      // send sticker
+
+      if (msg.sticker && chatId === this.teacherId) {
+        this.bot.sendSticker(
+          this.teacherId,
+          `stdent:${msg.from?.first_name || msg.from?.last_name}${msg.sticker.file_id}`,
+        );
+      } else {
+        if (chatId === this.teacherId && msg.reply_to_message && msg.sticker) {
+          const studentId: number = parseInt(
+            msg.reply_to_message.text?.split("-")[0] as string,
+          );
+
+          this.bot.sendSticker(studentId, msg.sticker.file_id as string);
+        }
+      }
+
+      //////////////////
 
       if (msg.text && !["/start", "/commands"].includes(msg.text)) {
         //
